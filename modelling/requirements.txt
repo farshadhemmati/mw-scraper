@@ -1,0 +1,10 @@
+numpy
+pandas
+jugaad-data
+scikit-learn
+ta
+beautifulsoup4
+requests
+vaderSentiment
+xgboost
+joblib
