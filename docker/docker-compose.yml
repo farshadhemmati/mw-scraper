@@ -1,9 +1,14 @@
 include:
   - ./compose/web.yml
   - ./compose/backend.yml
+  - ./compose/postgres.yml
 
 services: {}
 
 networks:
   mw-network:
     driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local

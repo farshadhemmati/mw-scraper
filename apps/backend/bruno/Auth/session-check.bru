@@ -1,0 +1,15 @@
+meta {
+  name: session-check
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/auth/session
+  body: none
+  auth: inherit
+}
+
+headers {
+  Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIwN2Y4YTIxNi02ZTYwLTRhODMtYWMzZS03N2E3MTY5YzNlMjYiLCJpYXQiOjE3NTA2NjgzMTYsImV4cCI6MTc1MDc1NDcxNn0.io7KPheYpk9AbsIu9NtijdB-uVnss4lHy66XphH1eAw
+}

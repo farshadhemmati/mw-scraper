@@ -52,3 +52,4 @@ coverage/
 .venv
 __pycache__
 models/
+postgres_data
