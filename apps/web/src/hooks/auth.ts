@@ -31,15 +31,15 @@ export const useAuth = () => {
   const [error, setError] = useState<string | null>(null);
 
   const getToken = (): string | null => {
-    return localStorage.getItem("auth_token");
+    return localStorage.getItem("authToken");
   };
 
   const setToken = (token: string): void => {
-    localStorage.setItem("auth_token", token);
+    localStorage.setItem("authToken", token);
   };
 
   const removeToken = (): void => {
-    localStorage.removeItem("auth_token");
+    localStorage.removeItem("authToken");
   };
 
   const register = async (
