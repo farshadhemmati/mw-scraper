@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import {
-  login,
-  register,
-  sessionCheck,
+	login,
+	register,
+	sessionCheck,
 } from "../controllers/auth.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 

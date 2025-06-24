@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import {
-  getPortfolioAnalytics,
-  getStockAnalytics,
+	getPortfolioAnalytics,
+	getStockAnalytics,
 } from "../controllers/analytics.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 

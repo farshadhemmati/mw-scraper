@@ -165,7 +165,7 @@ export const useAuth = () => {
 
   useEffect(() => {
     checkSession();
-  }, []);
+  });
 
   return {
     user,

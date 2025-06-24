@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import {
-  addToPortfolio,
-  getPortfolio,
-  removeFromPortfolio,
-  updatePortfolioShares,
+	addToPortfolio,
+	getPortfolio,
+	removeFromPortfolio,
+	updatePortfolioShares,
 } from "../controllers/portfolio.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 
