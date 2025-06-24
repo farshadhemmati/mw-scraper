@@ -1,0 +1,18 @@
+meta {
+  name: Get Stock Analytics
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/analytics/stock/AAPL?shares=100&purchasePrice=150.00
+}
+
+auth {
+  mode: inherit
+}
+
+params:query {
+  shares: 100
+  purchasePrice: 150.00
+}

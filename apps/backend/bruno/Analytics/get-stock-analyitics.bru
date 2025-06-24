@@ -1,0 +1,16 @@
+meta {
+  name: get-stock-analyitics
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/analytics/stock/IDFCFIRSTB?shares=100&purchasePrice=150.00
+  body: none
+  auth: inherit
+}
+
+params:query {
+  shares: 100
+  purchasePrice: 150.00
+}

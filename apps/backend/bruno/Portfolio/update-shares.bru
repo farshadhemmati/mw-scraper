@@ -1,0 +1,21 @@
+meta {
+  name: update-shares
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/portfolio/34197caa-ac44-4429-a331-ecf67e3ddc16
+  body: json
+  auth: inherit
+}
+
+headers {
+  Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI5ODBjNjgxYy1mMzNkLTQyMDktYmVjMi00NzU2M2I3ZTAxNzciLCJpYXQiOjE3NTA3NDE2NjYsImV4cCI6MTc1MDgyODA2Nn0.EJE_JvuWzMpdCuCQ3-MQujWp9P2w0s1HqX7myKYMZhw
+}
+
+body:json {
+  {
+    "shares": 15
+  }
+}

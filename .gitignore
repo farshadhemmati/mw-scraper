@@ -53,3 +53,4 @@ coverage/
 __pycache__
 models/
 postgres_data
+live_data
