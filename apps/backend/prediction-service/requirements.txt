@@ -10,3 +10,9 @@ xgboost
 joblib
 fastapi
 uvicorn
+ollama
+aiofiles
+httpx
+lxml
+selenium
+webdriver-manager

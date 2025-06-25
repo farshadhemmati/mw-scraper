@@ -9,8 +9,11 @@ from config.logger import logger
 from utils.data_preparation import prepare_training_data
 from utils.stock_prediction import StockPredictor
 from utils.market_data import get_live_market_data
+from utils.company_metadata import company_metadata
+from utils.news_fetcher import news_fetcher
+from utils.sentiment_analyzer import sentiment_analyzer
 from config.env import config
-from api.dto.analytics import AnalyticsRequest, AnalyticsResponse, PortfolioAnalyticsRequest, PortfolioAnalyticsResponse
+from api.dto.analytics import AnalyticsRequest, AnalyticsResponse, PortfolioAnalyticsRequest, PortfolioAnalyticsResponse, NewsAnalysis
 
 class AnalyticsHandler:
     def __init__(self):
@@ -45,7 +48,7 @@ class AnalyticsHandler:
             raise HTTPException(status_code=500, detail=f"Failed to train model for {symbol}: {e}")
 
     async def get_stock_analytics(self, request: AnalyticsRequest) -> AnalyticsResponse:
-        """Get analytics for a single stock."""
+        """Get analytics for a single stock including sentiment analysis."""
         symbol = request.symbol.upper()
 
         try:
@@ -67,7 +70,20 @@ class AnalyticsHandler:
             total_return_from_purchase = ((predicted_price - request.purchase_price) / request.purchase_price) * 100
             current_return_from_purchase = ((current_price - request.purchase_price) / request.purchase_price) * 100
 
-            logger.info(f"Analytics completed for {symbol}: predicted return {predicted_return * 100:.2f}%")
+            company_name = live_quote.get('companyName', symbol)
+            metadata = await company_metadata.get_or_generate_metadata(symbol, company_name)
+
+            news_articles = await news_fetcher.get_news(symbol, metadata.get('competitors', []))
+            sentiment_analyses = await sentiment_analyzer.analyze_portfolio_news(news_articles, metadata)
+
+            if sentiment_analyses:
+                overall_sentiment = sum(analysis['impact_score'] for analysis in sentiment_analyses) / len(sentiment_analyses)
+            else:
+                overall_sentiment = 0.5
+
+            news_analysis_objects = [NewsAnalysis(**analysis) for analysis in sentiment_analyses]
+
+            logger.info(f"Analytics completed for {symbol}: predicted return {predicted_return * 100:.2f}%, sentiment: {overall_sentiment:.3f}")
 
             return AnalyticsResponse(
                 symbol=symbol,
@@ -82,7 +98,9 @@ class AnalyticsHandler:
                 model_used="existing" if os.path.exists(f"{config.MODEL_DIR}/{symbol}_model.pkl") else "new",
                 company_name=live_quote['companyName'],
                 live_change=live_quote['change'],
-                live_change_percent=live_quote['changePercent']
+                live_change_percent=live_quote['changePercent'],
+                news_sentiment=news_analysis_objects,
+                overall_sentiment_score=round(overall_sentiment, 3)
             )
 
         except Exception as e:
@@ -119,7 +137,9 @@ class AnalyticsHandler:
                     model_used="error",
                     company_name=item.symbol,
                     live_change=0,
-                    live_change_percent=0
+                    live_change_percent=0,
+                    news_sentiment=[],
+                    overall_sentiment_score=0.0
                 ))
 
         return PortfolioAnalyticsResponse(

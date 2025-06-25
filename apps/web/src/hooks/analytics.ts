@@ -5,8 +5,8 @@ export interface StockAnalytics {
   symbol: string;
   companyName?: string;
   shares?: number;
-  purchasePrice: number;
-  currentPrice: number;
+  purchase_price: number;
+  current_price: number;
   predicted_return: number;
   predicted_price: number;
   impact: number;

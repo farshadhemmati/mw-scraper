@@ -104,7 +104,7 @@ export const getStockAnalytics = async (c: Context) => {
 
     return c.json({
       symbol: analytics.symbol,
-      currentPrice: analytics.current_price,
+      current_price: analytics.current_price,
       analytics: analytics,
     });
   } catch (error) {

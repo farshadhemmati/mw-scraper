@@ -5,110 +5,143 @@ import re
 import pandas as pd
 import ta
 import os
+import random
 from datetime import datetime, date, timedelta
 from jugaad_data.nse import stock_df
 from config.env import config
 
-def scrape_marketwatch_quote(symbol):
-    """Scrape live quote data from MarketWatch."""
-    try:
-        url = f"https://www.marketwatch.com/investing/stock/{symbol.lower()}?countrycode=in"
+USER_AGENTS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Safari/605.1.15",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:121.0) Gecko/20100101 Firefox/121.0",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36 Edg/119.0.0.0",
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/118.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36"
+]
 
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
-            "Accept-Language": "en-US,en;q=0.5",
-            "Accept-Encoding": "gzip, deflate, br",
-            "Cache-Control": "no-cache",
-            "Pragma": "no-cache",
-        }
+def get_random_headers():
+    """Get randomized headers with a random user agent."""
+    return {
+        "User-Agent": random.choice(USER_AGENTS),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-User": "?1",
+        "Upgrade-Insecure-Requests": "1",
+        "DNT": "1"
+    }
 
-        response = requests.get(url, headers=headers)
+def scrape_marketwatch_quote(symbol, max_retries=3):
+    """Scrape live quote data from MarketWatch with retry logic."""
+    for attempt in range(max_retries):
+        try:
+            url = f"https://www.marketwatch.com/investing/stock/{symbol.lower()}"
+            headers = get_random_headers()
 
-        if not response.ok:
-            raise Exception(f"HTTP error! status: {response.status_code}")
+            response = requests.get(url, headers=headers, timeout=10)
 
-        soup = BeautifulSoup(response.text, 'html.parser')
+            if not response.ok:
+                if response.status_code == 401 and attempt < max_retries - 1:
+                    print(f"401 error for {symbol}, retrying with different user agent... (attempt {attempt + 1})")
+                    continue
+                raise Exception(f"HTTP error! status: {response.status_code}")
 
-        price_selectors = [
-            "bg-quote .value",
-            ".intraday__price .value",
-            ".quote__price .value",
-            ".price-quote .value",
-            "h2.intraday__price",
-            ".intraday__price",
-            '[data-module="IntraDay"] .value',
-        ]
+            soup = BeautifulSoup(response.text, 'html.parser')
 
-        current_price = 0
-        for selector in price_selectors:
-            element = soup.select_one(selector)
-            if element:
-                price_text = element.get_text().strip()
-                try:
-                    price = float(re.sub(r'[₹,\s]', '', price_text))
-                    if price > 0:
-                        current_price = price
+            price_selectors = [
+                "bg-quote .value",
+                ".intraday__price .value",
+                ".quote__price .value",
+                ".price-quote .value",
+                "h2.intraday__price",
+                ".intraday__price",
+                '[data-module="IntraDay"] .value',
+            ]
+
+            current_price = 0
+            for selector in price_selectors:
+                element = soup.select_one(selector)
+                if element:
+                    price_text = element.get_text().strip()
+                    try:
+                        price = float(re.sub(r'[₹,\s]', '', price_text))
+                        if price > 0:
+                            current_price = price
+                            break
+                    except ValueError:
+                        continue
+
+            change_selectors = [
+                "bg-quote .change--point--q .positive, bg-quote .change--point--q .negative",
+                ".intraday__change .change--point--q",
+                "bg-quote .change--point",
+                ".intraday__change .change--point",
+                ".quote__change .change--point",
+                '[data-module="IntraDay"] .change--point',
+            ]
+
+            change = 0
+            for selector in change_selectors:
+                element = soup.select_one(selector)
+                if element:
+                    change_text = element.get_text().strip()
+                    try:
+                        change = float(re.sub(r'[₹,\s]', '', change_text))
                         break
-                except ValueError:
+                    except ValueError:
+                        continue
+
+            company_name_selectors = [
+                "h1.company__name",
+                ".symbol__name",
+                ".company-name",
+                "h1",
+            ]
+
+            company_name = symbol
+            for selector in company_name_selectors:
+                element = soup.select_one(selector)
+                if element:
+                    name_text = element.get_text().strip()
+                    if len(name_text) > 2:
+                        company_name = name_text
+                        break
+
+            previous_close = current_price - change if current_price > 0 and change != 0 else 0
+
+            if current_price <= 0:
+                if attempt < max_retries - 1:
+                    print(f"Unable to extract price for {symbol}, retrying... (attempt {attempt + 1})")
                     continue
+                raise Exception(f"Unable to extract current price for {symbol}")
 
-        change_selectors = [
-            "bg-quote .change--point--q .positive, bg-quote .change--point--q .negative",
-            ".intraday__change .change--point--q",
-            "bg-quote .change--point",
-            ".intraday__change .change--point",
-            ".quote__change .change--point",
-            '[data-module="IntraDay"] .change--point',
-        ]
+            quote_data = {
+                "symbol": symbol.upper(),
+                "companyName": company_name,
+                "currentPrice": current_price,
+                "change": change,
+                "changePercent": (change / previous_close * 100) if previous_close > 0 else 0,
+                "previousClose": previous_close,
+                "currency": "INR",
+                "lastUpdated": datetime.now().isoformat()
+            }
 
-        change = 0
-        for selector in change_selectors:
-            element = soup.select_one(selector)
-            if element:
-                change_text = element.get_text().strip()
-                try:
-                    change = float(re.sub(r'[₹,\s]', '', change_text))
-                    break
-                except ValueError:
-                    continue
+            return quote_data
 
-        company_name_selectors = [
-            "h1.company__name",
-            ".symbol__name",
-            ".company-name",
-            "h1",
-        ]
-
-        company_name = symbol
-        for selector in company_name_selectors:
-            element = soup.select_one(selector)
-            if element:
-                name_text = element.get_text().strip()
-                if len(name_text) > 2:
-                    company_name = name_text
-                    break
-
-        previous_close = current_price - change if current_price > 0 and change != 0 else 0
-
-        if current_price <= 0:
-            raise Exception(f"Unable to extract current price for {symbol}")
-
-        quote_data = {
-            "symbol": symbol.upper(),
-            "companyName": company_name,
-            "currentPrice": current_price,
-            "change": change,
-            "changePercent": (change / previous_close * 100) if previous_close > 0 else 0,
-            "previousClose": previous_close,
-            "currency": "INR",
-            "lastUpdated": datetime.now().isoformat()
-        }
-
-        return quote_data
-
-    except Exception as e:
-        raise Exception(f"Failed to fetch live quote for {symbol}: {e}")
+        except Exception as e:
+            if attempt == max_retries - 1:
+                raise Exception(f"Failed to fetch live quote for {symbol} after {max_retries} attempts: {e}")
+            print(f"Attempt {attempt + 1} failed for {symbol}: {e}")
+            continue
 
 def calculate_live_indicators(symbol, live_quote):
     """Calculate technical indicators using live data + recent historical data."""

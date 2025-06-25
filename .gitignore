@@ -54,3 +54,5 @@ __pycache__
 models/
 postgres_data
 live_data/
+company_metadata
+news_cache
