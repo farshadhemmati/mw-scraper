@@ -1,6 +1,4 @@
 import ta
-import pandas as pd
-import numpy as np
 from jugaad_data.nse import stock_df
 from datetime import date, timedelta
 

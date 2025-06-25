@@ -2,7 +2,12 @@ import requests
 from bs4 import BeautifulSoup
 import json
 import re
-from datetime import datetime
+import pandas as pd
+import ta
+import os
+from datetime import datetime, date, timedelta
+from jugaad_data.nse import stock_df
+from config.env import config
 
 def scrape_marketwatch_quote(symbol):
     """Scrape live quote data from MarketWatch."""
@@ -18,7 +23,6 @@ def scrape_marketwatch_quote(symbol):
             "Pragma": "no-cache",
         }
 
-        print(f"Scraping live data for {symbol} from: {url}")
         response = requests.get(url, headers=headers)
 
         if not response.ok:
@@ -41,7 +45,6 @@ def scrape_marketwatch_quote(symbol):
             element = soup.select_one(selector)
             if element:
                 price_text = element.get_text().strip()
-                print(f"Found price with selector '{selector}': {price_text}")
                 try:
                     price = float(re.sub(r'[₹,\s]', '', price_text))
                     if price > 0:
@@ -102,31 +105,78 @@ def scrape_marketwatch_quote(symbol):
             "lastUpdated": datetime.now().isoformat()
         }
 
-        print(f"Live scraped data for {symbol}: {quote_data}")
         return quote_data
 
     except Exception as e:
-        print(f"Error scraping quote for {symbol}: {e}")
         raise Exception(f"Failed to fetch live quote for {symbol}: {e}")
+
+def calculate_live_indicators(symbol, live_quote):
+    """Calculate technical indicators using live data + recent historical data."""
+    try:
+        end_date = date.today() - timedelta(days=1)
+        start_date = end_date - timedelta(days=60)
+
+        df = stock_df(symbol=symbol, from_date=start_date, to_date=end_date, series="EQ")
+
+        if len(df) == 0:
+            raise Exception(f"No historical data available for {symbol}")
+
+        df = df.sort_values('DATE').reset_index(drop=True)
+
+        live_row = {
+            'DATE': date.today(),
+            'OPEN': live_quote['currentPrice'],
+            'HIGH': live_quote['currentPrice'],
+            'LOW': live_quote['currentPrice'],
+            'CLOSE': live_quote['currentPrice'],
+            'PREV. CLOSE': live_quote['previousClose'],
+            'VOLUME': df['VOLUME'].iloc[-1],
+            'SYMBOL': symbol
+        }
+
+        live_df = pd.DataFrame([live_row])
+        df = pd.concat([df, live_df], ignore_index=True)
+
+        df['returns'] = df['CLOSE'].pct_change()
+        df['high_low_pct'] = (df['HIGH'] - df['LOW']) / df['LOW'] * 100
+        df['close_open_pct'] = (df['CLOSE'] - df['OPEN']) / df['OPEN'] * 100
+
+        df['sma_5'] = ta.trend.sma_indicator(df['CLOSE'], window=5)
+        df['sma_20'] = ta.trend.sma_indicator(df['CLOSE'], window=20)
+        df['rsi'] = ta.momentum.rsi(df['CLOSE'], window=14)
+        df['macd'] = ta.trend.macd_diff(df['CLOSE'])
+        df['bb_upper'] = ta.volatility.bollinger_hband(df['CLOSE'])
+        df['bb_lower'] = ta.volatility.bollinger_lband(df['CLOSE'])
+
+        df['volume_sma'] = ta.trend.sma_indicator(df['VOLUME'], window=20)
+        df['volume_ratio'] = df['VOLUME'] / df['volume_sma']
+
+        df['price_position'] = (df['CLOSE'] - df['sma_20']) / df['sma_20'] * 100
+        df['bb_position'] = (df['CLOSE'] - df['bb_lower']) / (df['bb_upper'] - df['bb_lower'])
+
+        latest_data = df.iloc[-1:].copy()
+
+        return latest_data, live_quote['currentPrice']
+
+    except Exception as e:
+        raise Exception(f"Failed to calculate live indicators for {symbol}: {e}")
+
+def get_live_market_data(symbol):
+    """Get live market data with technical indicators."""
+    try:
+        live_quote = scrape_marketwatch_quote(symbol)
+
+        save_live_data_to_json(symbol, live_quote)
+
+        latest_data, current_price = calculate_live_indicators(symbol, live_quote)
+
+        return latest_data, current_price, live_quote
+
+    except Exception as e:
+        raise Exception(f"Failed to get live data for {symbol}: {e}")
 
 def save_live_data_to_json(symbol, data):
     """Save live data to JSON file for caching."""
-    import os
-    os.makedirs("live_data", exist_ok=True)
-
-    filename = f"live_data/{symbol}_live.json"
+    filename = f"{config.LIVE_DATA_DIR}/{symbol}_live.json"
     with open(filename, 'w') as f:
         json.dump(data, f, indent=2)
-
-    print(f"Saved live data to {filename}")
-
-def load_live_data_from_json(symbol):
-    """Load live data from JSON file."""
-    filename = f"live_data/{symbol}_live.json"
-    try:
-        with open(filename, 'r') as f:
-            data = json.load(f)
-        print(f"Loaded cached live data for {symbol}")
-        return data
-    except FileNotFoundError:
-        return None

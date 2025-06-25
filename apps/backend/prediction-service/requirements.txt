@@ -8,3 +8,5 @@ requests
 vaderSentiment
 xgboost
 joblib
+fastapi
+uvicorn

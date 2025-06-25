@@ -90,7 +90,7 @@ export const usePortfolio = () => {
 
   useEffect(() => {
     fetchPortfolio();
-  });
+  }, []);
 
   const addStock = async (stockData: { symbol: string; shares: number }) => {
     setLoading(true);

@@ -26,7 +26,7 @@ const DashAnalytics: React.FC = () => {
 
   useEffect(() => {
     fetchAnalytics();
-  });
+  }, []);
 
   const totalImpact = analytics.reduce(
     (sum, item) => sum + (item.impact || 0),
