@@ -8,6 +8,7 @@ from typing import List, Dict, Optional
 import httpx
 from datetime import datetime, timedelta
 from bs4 import BeautifulSoup
+
 from config.env import config
 from config.logger import logger
 
@@ -238,7 +239,7 @@ class NewsFetcher:
             logger.warning(f"Error extracting content from {url}: {e}")
             return ""
 
-    async def get_company_news(self, company_name: str, symbol: str, limit: int = 3) -> List[Dict]:
+    async def get_company_news(self, company_name: str, symbol: str, metadata: Dict, limit: int = 3) -> List[Dict]:
         """Get news for a specific company."""
         search_queries = [
             f'"{company_name}" {symbol}',
@@ -251,7 +252,7 @@ class NewsFetcher:
             if len(all_news) >= limit:
                 break
 
-            news = await self.search_bing_news(query, limit - len(all_news))
+            news = await self.search_bing_news(query, limit * 2)
 
             for article in news:
                 article['symbol'] = symbol.upper()
@@ -281,7 +282,7 @@ class NewsFetcher:
         all_news = []
 
         logger.info(f"Fetching news for {company_name} ({symbol})")
-        company_news = await self.get_company_news(company_name, symbol, limit=3)
+        company_news = await self.get_company_news(company_name, symbol, metadata, limit=3)
         all_news.extend(company_news)
 
         if competitors:
@@ -296,7 +297,7 @@ class NewsFetcher:
 
                     logger.info(f"Fetching competitor news for {competitor_name} ({competitor_symbol})")
                     competitor_news = await self.get_company_news(
-                        competitor_name, competitor_symbol, limit=3
+                        competitor_name, competitor_symbol, competitor_metadata, limit=3
                     )
 
                     for article in competitor_news:
@@ -315,9 +316,9 @@ class NewsFetcher:
 
         if all_news:
             self.save_news_to_cache(symbol, all_news)
-            logger.info(f"Fetched {len(all_news)} total articles for {symbol} and competitors")
+            logger.info(f"Fetched {len(all_news)} total relevant articles for {symbol} and competitors")
         else:
-            logger.warning(f"No news found for {symbol}")
+            logger.warning(f"No relevant news found for {symbol}")
 
         return all_news
 

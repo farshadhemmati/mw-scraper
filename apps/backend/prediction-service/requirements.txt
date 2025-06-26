@@ -5,14 +5,13 @@ scikit-learn
 ta
 beautifulsoup4
 requests
-vaderSentiment
 xgboost
 joblib
 fastapi
 uvicorn
 ollama
-aiofiles
 httpx
 lxml
-selenium
-webdriver-manager
+openai
+
+# git+https://github.com/openai/swarm.git
