@@ -14,6 +14,7 @@ export interface StockAnalytics {
   total_return_from_purchase: number;
   confidence: string;
   model_used?: string;
+  overall_sentiment_score?: number;
   error?: string;
 }
 

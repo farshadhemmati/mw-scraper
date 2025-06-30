@@ -41,7 +41,6 @@ class AnalyticsResponse(BaseModel):
     live_change: float
     live_change_percent: float
     news_sentiment: Optional[List[NewsAnalysis]] = []
-    overall_sentiment_score: Optional[float] = 0.0
 
 class PortfolioAnalyticsResponse(BaseModel):
     analytics: List[AnalyticsResponse]

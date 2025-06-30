@@ -93,13 +93,15 @@ class NewsFetcher:
         """Search for news using Bing News section with retry logic."""
         news_articles = []
 
+        improved_query = f'{query} (outlook OR forecast OR analysis OR future OR news) -site:yahoo.com -site:marketwatch.com -site:bloomberg.com -site:reuters.com'
+
         for attempt in range(3):
             try:
                 headers = self.get_random_headers()
 
                 async with httpx.AsyncClient(timeout=30.0, headers=headers) as client:
                     params = {
-                        'q': f'{query} stock news',
+                        'q': improved_query,
                         'FORM': 'HDRSC7'
                     }
 
@@ -161,7 +163,7 @@ class NewsFetcher:
                                     published_date = date_text
                                     break
 
-                            full_content = await self.extract_article_content(client, url)
+                            full_content = await self.extract_article_paragraphs(client, url)
 
                             article = {
                                 'title': title,
@@ -198,8 +200,8 @@ class NewsFetcher:
 
         return news_articles
 
-    async def extract_article_content(self, client: httpx.AsyncClient, url: str) -> str:
-        """Extract article content from URL."""
+    async def extract_article_paragraphs(self, client: httpx.AsyncClient, url: str, min_paragraphs: int = 3) -> str:
+        """Extract the first few meaningful paragraphs from the article URL for better context."""
         try:
             response = await client.get(url, timeout=15.0)
             if response.status_code != 200:
@@ -207,36 +209,16 @@ class NewsFetcher:
 
             soup = BeautifulSoup(response.text, 'html.parser')
 
-            for script in soup(["script", "style", "nav", "header", "footer", "aside"]):
-                script.decompose()
+            for tag in soup(["script", "style", "nav", "header", "footer", "aside"]):
+                tag.decompose()
 
-            content_selectors = [
-                'article',
-                '.article-content',
-                '.post-content',
-                '.entry-content',
-                '.content',
-                '[data-module="ArticleBody"]',
-                '.story-body',
-                '.article-body'
-            ]
-
-            content = ""
-            for selector in content_selectors:
-                elements = soup.select(selector)
-                if elements:
-                    content = ' '.join([elem.get_text().strip() for elem in elements])
-                    break
-
-            if not content:
-                paragraphs = soup.find_all('p')
-                content = ' '.join([p.get_text().strip() for p in paragraphs if len(p.get_text().strip()) > 50])
-
+            paragraphs = [p.get_text().strip() for p in soup.find_all('p') if len(p.get_text().strip()) > 40]
+            content = ' '.join(paragraphs[:min_paragraphs])
             content = re.sub(r'\s+', ' ', content).strip()
             return content[:2000]
 
         except Exception as e:
-            logger.warning(f"Error extracting content from {url}: {e}")
+            logger.warning(f"Error extracting paragraphs from {url}: {e}")
             return ""
 
     async def get_company_news(self, company_name: str, symbol: str, metadata: Dict, limit: int = 3) -> List[Dict]:

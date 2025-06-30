@@ -45,7 +45,6 @@ export const getPortfolioAnalytics = async (c: Context) => {
 
     const result = await response.json();
 
-    // Enhance results with database info
     const enhancedAnalytics = result.analytics.map((analytics: any) => {
       const portfolioItem = portfolioItems.find(
         (item) => item.symbol === analytics.symbol
@@ -53,6 +52,14 @@ export const getPortfolioAnalytics = async (c: Context) => {
       return {
         ...analytics,
         companyName: portfolioItem?.companyName || analytics.company_name,
+        overall_sentiment_score:
+          analytics.overall_sentiment_score ??
+          (Array.isArray(analytics.news_sentiment)
+            ? analytics.news_sentiment.reduce(
+                (sum: number, n: any) => sum + (n.impact_score ?? 0),
+                0
+              ) / (analytics.news_sentiment.length || 1)
+            : 0),
       };
     });
 
@@ -101,11 +108,15 @@ export const getStockAnalytics = async (c: Context) => {
     }
 
     const analytics = await response.json();
+    console.log("Analytics response:", analytics);
 
     return c.json({
       symbol: analytics.symbol,
       current_price: analytics.current_price,
-      analytics: analytics,
+      analytics: {
+        ...analytics,
+        overall_sentiment_score: analytics.overall_sentiment_score,
+      },
     });
   } catch (error) {
     logger.error(`Analytics failed for ${c.req.param().symbol}:`, error);

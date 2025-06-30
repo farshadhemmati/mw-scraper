@@ -14,68 +14,33 @@ def analyze_financial_sentiment(article_title: str, article_content: str, compan
     if is_competitor:
         competitor_context = f"""
         IMPORTANT: This news is about a COMPETITOR of {company_name} ({symbol}).
-        - If competitor has POSITIVE news, this could be NEGATIVE for {company_name}
-        - If competitor has NEGATIVE news, this could be POSITIVE for {company_name}
+        - If competitor has POSITIVE news, this is NEGATIVE for {company_name}
+        - If competitor has NEGATIVE news, this is POSITIVE for {company_name}
         """
 
     prompt = f"""
-    Analyze this financial news for {company_name} ({symbol}):
+      Analyze this financial news for {company_name} ({symbol}):
 
-    TITLE: {article_title}
-    CONTENT: {article_content[:1500]}
+      TITLE: {article_title}
+      CONTENT: {article_content[:1500]}
 
-    Company Profile:
-    - Name: {company_name}
-    - Symbol: {symbol}
-    - Sectors: {', '.join(company_sectors)}
-    {competitor_context}
+      Company Profile:
+      - Name: {company_name}
+      - Symbol: {symbol}
+      - Sectors: {', '.join(company_sectors)}
+      {competitor_context}
 
-    ANALYSIS RULES:
-    1. SENTIMENT_SCORE (0.0-1.0):
-       - 0.0-0.3: Very negative (losses, scandals, downgrades)
-       - 0.3-0.4: Negative (missed earnings, weak guidance)
-       - 0.4-0.6: Neutral (general market updates)
-       - 0.6-0.8: Positive (earnings beats, upgrades)
-       - 0.8-1.0: Very positive (major wins, breakthroughs)
+      ANALYSIS RULES:
+      1. SENTIMENT_SCORE (0.0-1.0): How positive/negative is this news for the company (not the competitor).
+      2. RELEVANCE_SCORE (0.0-1.0): How relevant is this news to the company.
+      3. COMPETITIVE_FACTOR (0.0-1.0): How much does this news affect the competitive landscape.
 
-    2. RELEVANCE_SCORE (0.0-1.0):
-       - 0.0-0.2: Unrelated (different industry)
-       - 0.2-0.4: Somewhat related (same sector)
-       - 0.4-0.6: Moderately related (similar industry)
-       - 0.6-0.8: Highly related (direct competitor)
-       - 0.8-1.0: Directly related (same company)
+      IMPACT SCORE FORMULA:
+      - If this news is about the company: impact_score = sentiment_score × relevance_score
+      - If this news is about a competitor: impact_score = -sentiment_score × relevance_score
 
-    3. COMPETITIVE_FACTOR (0.0-1.0):
-       - Market impact strength
-       - 0.0-0.3: Low impact
-       - 0.3-0.6: Medium impact
-       - 0.6-1.0: High impact
-
-    Respond with ONLY this exact JSON format with decimal numbers:
-    {{"sentiment_score": 0.7, "relevance_score": 0.8, "competitive_factor": 0.6, "reasoning": "brief reason"}}
-    """
-    return prompt
-
-def calculate_overall_sentiment(sentiment_analyses: list, company_name: str, symbol: str) -> str:
-    """Function to calculate weighted overall sentiment score."""
-    prompt = f"""
-    Calculate an overall sentiment score for {company_name} ({symbol}) based on these news analyses:
-
-    {json.dumps(sentiment_analyses, indent=2)}
-
-    Consider these factors:
-    1. **Recency**: More recent articles should have higher weight
-    2. **Relevance**: Higher relevance scores should have more impact
-    3. **Direct vs Competitor**: Direct company news should weigh more than competitor news
-    4. **Impact Magnitude**: Higher impact scores should influence the overall score more
-
-    Weighting guidelines:
-    - Direct company news: Weight = relevance_score * 1.0
-    - Competitor news: Weight = relevance_score * 0.6
-    - Recent news (today): Multiply weight by 1.2
-    - Older news: Reduce weight by time decay
-
-    Return only a decimal number between 0.0 and 1.0 representing the overall sentiment.
+      Respond with ONLY this exact JSON format with decimal numbers:
+      {{"sentiment_score": 0.7, "relevance_score": 0.8, "competitive_factor": 0.6, "reasoning": "brief reason"}}
     """
     return prompt
 
@@ -101,29 +66,6 @@ sentiment_analysis_agent = init_agent(
     functions=[analyze_financial_sentiment]
 )
 
-overall_sentiment_agent = init_agent(
-    name="Overall Sentiment Calculator",
-    instructions="""
-    You are an expert at calculating weighted overall sentiment scores for companies based on multiple news articles.
-
-    Your task is to combine individual sentiment analyses into a single overall sentiment score that considers:
-    1. **Time decay**: Recent news has more impact than older news
-    2. **Relevance weighting**: More relevant articles should have higher influence
-    3. **Source priority**: Direct company news vs competitor news vs industry news
-    4. **Impact magnitude**: Higher impact scores should be weighted more heavily
-
-    Weighting formula guidance:
-    - Base weight = relevance_score * competitive_factor
-    - Direct company articles: Use full weight
-    - Competitor articles: Reduce weight by 40%
-    - Apply time decay for articles older than 24 hours
-    - Normalize the final score to 0.0-1.0 range
-
-    Return only a decimal number between 0.0 and 1.0.
-    """,
-    functions=[calculate_overall_sentiment]
-)
-
 class SentimentAnalyzer:
     def __init__(self):
         self.ollama_url = config.OLLAMA_URL
@@ -136,19 +78,6 @@ class SentimentAnalyzer:
         full_text = f"{title} {description} {text}".strip()[:1500]
 
         calculated_relevance = self._calculate_content_relevance(news_article, target_company)
-        if calculated_relevance < 0.2:
-            return {
-                'sentiment_score': 0.5,
-                'relevance_score': calculated_relevance,
-                'competitive_factor': 0.2,
-                'impact_score': calculated_relevance * 0.5 * 0.2,
-                'reasoning': "Low relevance to company",
-                'title': title,
-                'url': news_article.get('url', ''),
-                'published_date': news_article.get('publishedDate', ''),
-                'source_symbol': news_article.get('symbol', ''),
-                'is_competitor_news': is_competitor
-            }
 
         try:
             messages = [{
@@ -177,14 +106,14 @@ class SentimentAnalyzer:
                 relevance_score = max(0.0, min(1.0, float(analysis.get('relevance_score', 0.5))))
                 competitive_factor = max(0.0, min(1.0, float(analysis.get('competitive_factor', 0.5))))
 
-                if is_competitor and sentiment_score != 0.5:
-                    sentiment_score = 1.0 - sentiment_score
+                impact_score = 0.7 * sentiment_score + 0.3 * (sentiment_score * relevance_score)
+                if is_competitor:
+                    impact_score = -impact_score
 
-                impact_score = sentiment_score * relevance_score * competitive_factor
                 reasoning = str(analysis.get('reasoning', 'Analysis completed'))
                 reasoning = reasoning.replace('"', "'").replace('\n', ' ').replace('\r', '')[:60]
 
-                logger.info(f"Sentiment analysis - {title[:40]}... S:{sentiment_score:.2f} R:{relevance_score:.2f} F:{competitive_factor:.2f}")
+                logger.info(f"Sentiment analysis - {title[:40]}... S:{sentiment_score:.2f} R:{relevance_score:.2f} F:{competitive_factor:.2f} I:{impact_score:.2f}")
 
                 return {
                     'sentiment_score': round(sentiment_score, 3),
@@ -222,93 +151,6 @@ class SentimentAnalyzer:
 
         return response_text.strip()
 
-    async def calculate_overall_sentiment_score(self, sentiment_analyses: List[Dict], target_company: Dict) -> float:
-        """Calculate weighted overall sentiment score using agent."""
-        if not sentiment_analyses:
-            return 0.5
-
-        try:
-            analysis_summary = []
-            for analysis in sentiment_analyses:
-                analysis_summary.append({
-                    'title': analysis.get('title', '')[:50],
-                    'sentiment_score': analysis.get('sentiment_score', 0.5),
-                    'relevance_score': analysis.get('relevance_score', 0.5),
-                    'competitive_factor': analysis.get('competitive_factor', 0.5),
-                    'impact_score': analysis.get('impact_score', 0.25),
-                    'is_competitor_news': analysis.get('is_competitor_news', False),
-                    'published_date': analysis.get('published_date', ''),
-                    'reasoning': analysis.get('reasoning', '')
-                })
-
-            messages = [{
-                "role": "user",
-                "content": calculate_overall_sentiment(
-                    analysis_summary,
-                    target_company['name'],
-                    target_company['ticker']
-                )
-            }]
-
-            response = run_client(overall_sentiment_agent, messages)
-
-            if response:
-                import re
-                numbers = re.findall(r'0\.\d+|1\.0|0\.0', response)
-                if numbers:
-                    score = float(numbers[0])
-                    return max(0.0, min(1.0, score))
-
-            return self._calculate_weighted_sentiment(sentiment_analyses)
-
-        except Exception as e:
-            logger.error(f"Error calculating overall sentiment: {e}")
-            return self._calculate_weighted_sentiment(sentiment_analyses)
-
-    def _calculate_weighted_sentiment(self, sentiment_analyses: List[Dict]) -> float:
-        """Fallback method for calculating weighted sentiment."""
-        if not sentiment_analyses:
-            return 0.5
-
-        total_weighted_score = 0.0
-        total_weight = 0.0
-        current_time = datetime.now()
-
-        for analysis in sentiment_analyses:
-            sentiment = analysis.get('sentiment_score', 0.5)
-            relevance = analysis.get('relevance_score', 0.5)
-            competitive_factor = analysis.get('competitive_factor', 0.5)
-            is_competitor = analysis.get('is_competitor_news', False)
-
-            weight = relevance * competitive_factor
-
-            if is_competitor:
-                weight *= 0.6
-
-            try:
-                pub_date_str = analysis.get('published_date', '')
-                if pub_date_str and 'ago' not in pub_date_str.lower():
-                    pub_date = datetime.fromisoformat(pub_date_str.replace('Z', '+00:00'))
-                    hours_ago = (current_time - pub_date).total_seconds() / 3600
-
-                    if hours_ago <= 24:
-                        weight *= 1.2
-                    elif hours_ago <= 72:
-                        weight *= 1.0
-                    else:
-                        weight *= 0.8
-            except:
-                pass
-
-            total_weighted_score += sentiment * weight
-            total_weight += weight
-
-        if total_weight > 0:
-            overall_score = total_weighted_score / total_weight
-            return round(max(0.0, min(1.0, overall_score)), 3)
-
-        return 0.5
-
     def _get_varied_default_analysis(self, news_article: Dict, is_competitor: bool = False, title: str = "") -> Dict:
         """Return varied default analysis based on keywords when LLM fails."""
         import random
@@ -333,20 +175,21 @@ class SentimentAnalyzer:
             sentiment = random.uniform(0.4, 0.6)
             reasoning = "Neutral market news"
 
-        if is_competitor and sentiment != 0.5:
-            sentiment = 1.0 - sentiment
-
         relevance = random.uniform(0.3, 0.8)
         if any(word in combined_text for word in ["earnings", "revenue", "profit", "guidance", "stock"]):
             relevance = random.uniform(0.6, 0.9)
 
         competitive_factor = random.uniform(0.4, 0.8)
 
+        impact_score = sentiment * (0.5 * relevance + 0.5 * competitive_factor)
+        if is_competitor and sentiment != 0.5:
+            impact_score = -impact_score
+
         return {
             'sentiment_score': round(sentiment, 3),
             'relevance_score': round(relevance, 3),
             'competitive_factor': round(competitive_factor, 3),
-            'impact_score': round(sentiment * relevance * competitive_factor, 3),
+            'impact_score': round(impact_score, 3),
             'reasoning': reasoning,
             'title': news_article.get('title', ''),
             'url': news_article.get('url', ''),

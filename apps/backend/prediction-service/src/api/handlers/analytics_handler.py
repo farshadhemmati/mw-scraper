@@ -1,8 +1,5 @@
 import os
-import json
 import joblib
-import pandas as pd
-from typing import Tuple, Dict, Any
 from fastapi import HTTPException
 
 from config.logger import logger
@@ -61,7 +58,6 @@ class AnalyticsHandler:
 
             predicted_price = current_price * (1 + predicted_return)
 
-            purchase_value = request.shares * request.purchase_price
             current_value = request.shares * current_price
             predicted_value = request.shares * predicted_price
 
@@ -77,9 +73,23 @@ class AnalyticsHandler:
             sentiment_analyses = await sentiment_analyzer.analyze_portfolio_news(news_articles, metadata)
 
             if sentiment_analyses:
-                overall_sentiment = sum(analysis['impact_score'] for analysis in sentiment_analyses) / len(sentiment_analyses)
+                non_competitor_impacts = [n['impact_score'] for n in sentiment_analyses if not n.get('is_competitor_news')]
+                competitor_impacts = [n['impact_score'] for n in sentiment_analyses if n.get('is_competitor_news')]
+
+                avg_non_competitor = sum(non_competitor_impacts) / len(non_competitor_impacts) if non_competitor_impacts else 0.0
+                avg_competitor = sum(competitor_impacts) / len(competitor_impacts) if competitor_impacts else 0.0
+
+                if non_competitor_impacts and competitor_impacts:
+                    overall_sentiment = 0.65 * avg_non_competitor + 0.35 * avg_competitor
+                    logger.info(f"Mixed sentiment detected for {symbol}: Non-competitor avg {avg_non_competitor:.3f}, Competitor avg {avg_competitor:.3f}")
+                elif non_competitor_impacts:
+                    overall_sentiment = avg_non_competitor
+                elif competitor_impacts:
+                    overall_sentiment = avg_competitor
+                else:
+                    overall_sentiment = 0.0
             else:
-                overall_sentiment = 0.5
+                overall_sentiment = 0.0
 
             news_analysis_objects = [NewsAnalysis(**analysis) for analysis in sentiment_analyses]
 
@@ -100,7 +110,7 @@ class AnalyticsHandler:
                 live_change=live_quote['change'],
                 live_change_percent=live_quote['changePercent'],
                 news_sentiment=news_analysis_objects,
-                overall_sentiment_score=round(overall_sentiment, 3)
+                overall_sentiment_score=round(overall_sentiment, 3),
             )
 
         except Exception as e:
@@ -139,7 +149,6 @@ class AnalyticsHandler:
                     live_change=0,
                     live_change_percent=0,
                     news_sentiment=[],
-                    overall_sentiment_score=0.0
                 ))
 
         return PortfolioAnalyticsResponse(
