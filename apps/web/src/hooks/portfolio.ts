@@ -209,6 +209,16 @@ export const usePortfolio = () => {
     totalPortfolioValue > 0
       ? (totalDayChange / (totalPortfolioValue - totalDayChange)) * 100
       : 0;
+  const totalGainLoss = portfolio.reduce(
+    (sum, stock) => sum + (stock.price - stock.purchasePrice!) * stock.shares,
+    0
+  );
+  const totalInvested = portfolio.reduce(
+    (sum, stock) => sum + stock.purchasePrice! * stock.shares,
+    0
+  );
+  const totalGainLossPercent =
+    totalInvested > 0 ? (totalGainLoss / totalInvested) * 100 : 0;
 
   return {
     portfolio,
@@ -221,5 +231,7 @@ export const usePortfolio = () => {
     totalPortfolioValue,
     totalDayChange,
     totalDayChangePercent,
+    totalGainLoss,
+    totalGainLossPercent,
   };
 };

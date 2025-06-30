@@ -9,6 +9,7 @@ import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import DashAnalytics from "./pages/dashboard/DashAnalytics";
 import DashHome from "./pages/dashboard/DashHome";
+import DashPortfolio from "./pages/dashboard/DashPortfolio";
 
 const router = createBrowserRouter([
   {
@@ -27,6 +28,10 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <DashHome />,
+      },
+      {
+        path: "portfolio",
+        element: <DashPortfolio />,
       },
       {
         path: "analytics",

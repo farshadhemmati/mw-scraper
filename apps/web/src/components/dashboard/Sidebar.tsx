@@ -1,4 +1,4 @@
-import { FiHome, FiLogOut, FiTrendingUp } from "react-icons/fi";
+import { FiHome, FiLogOut, FiTrendingUp, FiUser } from "react-icons/fi";
 import { useLocation, useNavigate } from "react-router";
 
 const Sidebar: React.FC = () => {
@@ -7,6 +7,7 @@ const Sidebar: React.FC = () => {
 
   const menuItems = [
     { icon: FiHome, label: "Dashboard", path: "/dashboard" },
+    { icon: FiUser, label: "Portfolio", path: "/dashboard/portfolio" },
     { icon: FiTrendingUp, label: "Analytics", path: "/dashboard/analytics" },
   ];
 
