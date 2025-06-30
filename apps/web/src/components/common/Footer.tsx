@@ -1,4 +1,4 @@
-import { FiGithub } from "react-icons/fi";
+import { FiGithub } from 'react-icons/fi';
 
 const Footer: React.FC = () => {
   return (
@@ -6,9 +6,7 @@ const Footer: React.FC = () => {
       <div className="mx-auto max-w-6xl px-6 py-32 lg:px-8 relative z-10">
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="text-center md:text-left">
-            <h3 className="text-2xl font-semibold text-white mb-3">
-              MW Scraper
-            </h3>
+            <h3 className="text-2xl font-semibold text-white mb-3">MW Scraper</h3>
             <p className="text-neutral-300 max-w-md">
               Stock portfolio analysis with market data and AI-driven insights
             </p>

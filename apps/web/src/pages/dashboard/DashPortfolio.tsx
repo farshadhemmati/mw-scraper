@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { BiPieChart, BiTrendingDown, BiTrendingUp } from "react-icons/bi";
+import { useState } from 'react';
+import { BiPieChart, BiTrendingDown, BiTrendingUp } from 'react-icons/bi';
 import {
   FiActivity,
   FiBarChart2,
@@ -9,8 +9,8 @@ import {
   FiTrash2,
   FiTrendingDown,
   FiTrendingUp,
-} from "react-icons/fi";
-import { usePortfolio } from "../../hooks/portfolio";
+} from 'react-icons/fi';
+import { usePortfolio } from '../../hooks/portfolio';
 
 const DashPortfolio = () => {
   const {
@@ -27,19 +27,19 @@ const DashPortfolio = () => {
   } = usePortfolio();
 
   const [showAddModal, setShowAddModal] = useState(false);
-  const [symbol, setSymbol] = useState("");
+  const [symbol, setSymbol] = useState('');
   const [shares, setShares] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
 
   const handleAddStock = async () => {
     if (!symbol.trim()) {
-      setAddError("Please enter a stock symbol");
+      setAddError('Please enter a stock symbol');
       return;
     }
 
     if (shares <= 0) {
-      setAddError("Shares must be positive");
+      setAddError('Shares must be positive');
       return;
     }
 
@@ -53,12 +53,10 @@ const DashPortfolio = () => {
       });
 
       setShowAddModal(false);
-      setSymbol("");
+      setSymbol('');
       setShares(1);
     } catch (error) {
-      setAddError(
-        error instanceof Error ? error.message : "Failed to add stock"
-      );
+      setAddError(error instanceof Error ? error.message : 'Failed to add stock');
     } finally {
       setIsAdding(false);
     }
@@ -66,7 +64,7 @@ const DashPortfolio = () => {
 
   const closeModal = () => {
     setShowAddModal(false);
-    setSymbol("");
+    setSymbol('');
     setShares(1);
     setAddError(null);
   };
@@ -88,9 +86,7 @@ const DashPortfolio = () => {
         <div className="max-w-7xl mx-auto space-y-8">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2">
-              <h1 className="text-4xl font-semibold text-white tracking-tight">
-                Portfolio
-              </h1>
+              <h1 className="text-4xl font-semibold text-white tracking-tight">Portfolio</h1>
               <p className="text-lg text-neutral-300 font-light">
                 Portfolio tracking with intelligent market insights
               </p>
@@ -117,9 +113,7 @@ const DashPortfolio = () => {
                 <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center border border-neutral-800/30 group-hover:scale-105 transition-transform duration-300">
                   <FiDollarSign className="w-6 h-6 text-white" />
                 </div>
-                <div className="text-neutral-400 text-sm font-medium">
-                  Total Value
-                </div>
+                <div className="text-neutral-400 text-sm font-medium">Total Value</div>
               </div>
               <div className="text-white text-3xl font-semibold mb-2">
                 ${formatCurrency(totalPortfolioValue)}
@@ -132,13 +126,11 @@ const DashPortfolio = () => {
                 <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center border border-neutral-800/30 group-hover:scale-105 transition-transform duration-300">
                   <FiActivity className="w-6 h-6 text-white" />
                 </div>
-                <div className="text-neutral-400 text-sm font-medium">
-                  Today
-                </div>
+                <div className="text-neutral-400 text-sm font-medium">Today</div>
               </div>
               <div
                 className={`text-3xl font-semibold mb-2 flex items-center gap-2 ${
-                  totalDayChange >= 0 ? "text-green-400" : "text-red-400"
+                  totalDayChange >= 0 ? 'text-green-400' : 'text-red-400'
                 }`}
               >
                 {totalDayChange >= 0 ? (
@@ -150,10 +142,10 @@ const DashPortfolio = () => {
               </div>
               <div
                 className={`text-sm font-medium ${
-                  totalDayChangePercent >= 0 ? "text-green-300" : "text-red-300"
+                  totalDayChangePercent >= 0 ? 'text-green-300' : 'text-red-300'
                 }`}
               >
-                {totalDayChangePercent >= 0 ? "+" : ""}
+                {totalDayChangePercent >= 0 ? '+' : ''}
                 {totalDayChangePercent.toFixed(2)}%
               </div>
             </div>
@@ -167,18 +159,17 @@ const DashPortfolio = () => {
               </div>
               <div
                 className={`text-3xl font-semibold mb-2 ${
-                  totalGainLoss >= 0 ? "text-green-400" : "text-red-400"
+                  totalGainLoss >= 0 ? 'text-green-400' : 'text-red-400'
                 }`}
               >
-                {totalGainLoss >= 0 ? "+" : ""}$
-                {formatCurrency(Math.abs(totalGainLoss))}
+                {totalGainLoss >= 0 ? '+' : ''}${formatCurrency(Math.abs(totalGainLoss))}
               </div>
               <div
                 className={`text-sm font-medium ${
-                  totalGainLossPercent >= 0 ? "text-green-300" : "text-red-300"
+                  totalGainLossPercent >= 0 ? 'text-green-300' : 'text-red-300'
                 }`}
               >
-                {totalGainLossPercent >= 0 ? "+" : ""}
+                {totalGainLossPercent >= 0 ? '+' : ''}
                 {totalGainLossPercent.toFixed(2)}% overall
               </div>
             </div>
@@ -188,13 +179,9 @@ const DashPortfolio = () => {
                 <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center border border-neutral-800/30 group-hover:scale-105 transition-transform duration-300">
                   <BiPieChart className="w-6 h-6 text-white" />
                 </div>
-                <div className="text-neutral-400 text-sm font-medium">
-                  Holdings
-                </div>
+                <div className="text-neutral-400 text-sm font-medium">Holdings</div>
               </div>
-              <div className="text-white text-3xl font-semibold mb-2">
-                {portfolio.length}
-              </div>
+              <div className="text-white text-3xl font-semibold mb-2">{portfolio.length}</div>
               <div className="text-neutral-300 text-sm">Active positions</div>
             </div>
           </div>
@@ -202,9 +189,7 @@ const DashPortfolio = () => {
           <div className="bg-gradient-to-br from-neutral-900/40 to-neutral-950/60 border border-neutral-800/40 rounded-2xl backdrop-blur-xl overflow-hidden">
             <div className="p-6 border-b border-neutral-800/40">
               <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-semibold text-white">
-                  Your Holdings
-                </h2>
+                <h2 className="text-2xl font-semibold text-white">Your Holdings</h2>
                 <div className="text-neutral-400 text-sm">Live market data</div>
               </div>
             </div>
@@ -215,21 +200,17 @@ const DashPortfolio = () => {
                   <div className="w-16 h-16 bg-neutral-800/30 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
                     <BiPieChart className="w-8 h-8 text-neutral-400" />
                   </div>
-                  <div className="text-neutral-400 text-lg">
-                    Loading portfolio...
-                  </div>
+                  <div className="text-neutral-400 text-lg">Loading portfolio...</div>
                 </div>
               ) : portfolio.length === 0 ? (
                 <div className="text-center py-16">
                   <div className="w-20 h-20 bg-gradient-to-br from-white/10 to-white/5 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-neutral-800/30">
                     <BiPieChart className="w-10 h-10 text-neutral-400" />
                   </div>
-                  <h3 className="text-2xl font-semibold text-white mb-3">
-                    Start Your Portfolio
-                  </h3>
+                  <h3 className="text-2xl font-semibold text-white mb-3">Start Your Portfolio</h3>
                   <p className="text-neutral-400 mb-8 max-w-md mx-auto leading-relaxed">
-                    Add your first stock to begin tracking your investments with
-                    real-time market data and analytics
+                    Add your first stock to begin tracking your investments with real-time market
+                    data and analytics
                   </p>
                   <button
                     onClick={() => setShowAddModal(true)}
@@ -242,12 +223,9 @@ const DashPortfolio = () => {
               ) : (
                 <div className="space-y-4">
                   {portfolio.map((stock) => {
-                    const gainLoss =
-                      (stock.price - stock.purchasePrice!) * stock.shares;
+                    const gainLoss = (stock.price - stock.purchasePrice!) * stock.shares;
                     const gainLossPercent =
-                      ((stock.price - stock.purchasePrice!) /
-                        stock.purchasePrice!) *
-                      100;
+                      ((stock.price - stock.purchasePrice!) / stock.purchasePrice!) * 100;
 
                     return (
                       <div
@@ -266,26 +244,22 @@ const DashPortfolio = () => {
                                 {stock.symbol}
                               </div>
                               <div className="text-neutral-400 text-sm mb-2">
-                                {stock.name}
+                                {stock.name.length > 15
+                                  ? stock.name.slice(0, 15) + '…'
+                                  : stock.name}
                               </div>
-                              <div className="text-neutral-500 text-xs">
-                                {stock.shares} shares
-                              </div>
+                              <div className="text-neutral-500 text-xs">{stock.shares} shares</div>
                             </div>
                           </div>
 
                           <div className="text-center hidden md:block">
-                            <div className="text-neutral-400 text-xs mb-1">
-                              Current Price
-                            </div>
+                            <div className="text-neutral-400 text-xs mb-1">Current Price</div>
                             <div className="text-white font-semibold text-lg">
                               ${stock.price.toFixed(2)}
                             </div>
                             <div
                               className={`text-sm flex items-center justify-center gap-1 ${
-                                stock.changePercent >= 0
-                                  ? "text-green-400"
-                                  : "text-red-400"
+                                stock.changePercent >= 0 ? 'text-green-400' : 'text-red-400'
                               }`}
                             >
                               {stock.changePercent >= 0 ? (
@@ -293,59 +267,45 @@ const DashPortfolio = () => {
                               ) : (
                                 <BiTrendingDown className="w-3 h-3" />
                               )}
-                              {stock.changePercent >= 0 ? "+" : ""}
+                              {stock.changePercent >= 0 ? '+' : ''}
                               {stock.changePercent.toFixed(2)}%
                             </div>
                           </div>
 
                           <div className="text-center hidden lg:block">
-                            <div className="text-neutral-400 text-xs mb-1">
-                              Purchase Price
-                            </div>
+                            <div className="text-neutral-400 text-xs mb-1">Purchase Price</div>
                             <div className="text-neutral-300 font-medium">
-                              ${stock.purchasePrice?.toFixed(2) || "N/A"}
+                              ${stock.purchasePrice?.toFixed(2) || 'N/A'}
                             </div>
                           </div>
 
                           <div className="text-center">
-                            <div className="text-neutral-400 text-xs mb-1">
-                              Gain/Loss
-                            </div>
+                            <div className="text-neutral-400 text-xs mb-1">Gain/Loss</div>
                             <div
                               className={`font-semibold ${
-                                gainLoss >= 0
-                                  ? "text-green-400"
-                                  : "text-red-400"
+                                gainLoss >= 0 ? 'text-green-400' : 'text-red-400'
                               }`}
                             >
-                              {gainLoss >= 0 ? "+" : ""}$
-                              {formatCurrency(Math.abs(gainLoss))}
+                              {gainLoss >= 0 ? '+' : ''}${formatCurrency(Math.abs(gainLoss))}
                             </div>
                             <div
                               className={`text-sm ${
-                                gainLossPercent >= 0
-                                  ? "text-green-300"
-                                  : "text-red-300"
+                                gainLossPercent >= 0 ? 'text-green-300' : 'text-red-300'
                               }`}
                             >
-                              {gainLossPercent >= 0 ? "+" : ""}
+                              {gainLossPercent >= 0 ? '+' : ''}
                               {gainLossPercent.toFixed(2)}%
                             </div>
                           </div>
 
                           <div className="text-right">
-                            <div className="text-neutral-400 text-xs mb-1">
-                              Total Value
-                            </div>
+                            <div className="text-neutral-400 text-xs mb-1">Total Value</div>
                             <div className="text-white font-semibold text-lg">
                               ${formatCurrency(stock.totalValue)}
                             </div>
                             <div className="text-neutral-300 text-sm">
-                              {(
-                                (stock.totalValue / totalPortfolioValue) *
-                                100
-                              ).toFixed(1)}
-                              % of portfolio
+                              {((stock.totalValue / totalPortfolioValue) * 100).toFixed(1)}% of
+                              portfolio
                             </div>
                           </div>
 
@@ -374,9 +334,7 @@ const DashPortfolio = () => {
       {showAddModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
           <div className="bg-gradient-to-br from-neutral-900/90 to-neutral-950/90 border border-neutral-800/50 rounded-2xl p-8 max-w-md w-full backdrop-blur-xl shadow-2xl">
-            <h3 className="text-2xl font-semibold text-white mb-8">
-              Add Stock to Portfolio
-            </h3>
+            <h3 className="text-2xl font-semibold text-white mb-8">Add Stock to Portfolio</h3>
 
             <div className="space-y-6">
               <div>
@@ -430,7 +388,7 @@ const DashPortfolio = () => {
                 disabled={!symbol.trim() || isAdding}
                 className="flex-1 bg-white text-neutral-950 px-6 py-4 rounded-xl font-medium hover:bg-neutral-200 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
               >
-                {isAdding ? "Adding..." : "Add to Portfolio"}
+                {isAdding ? 'Adding...' : 'Add to Portfolio'}
               </button>
             </div>
           </div>

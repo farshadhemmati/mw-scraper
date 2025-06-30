@@ -1,4 +1,3 @@
-import ollama
 from openai import OpenAI
 from config.env import config as env
 

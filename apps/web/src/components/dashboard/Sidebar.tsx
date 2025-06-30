@@ -1,14 +1,14 @@
-import { FiHome, FiLogOut, FiTrendingUp, FiUser } from "react-icons/fi";
-import { useLocation, useNavigate } from "react-router";
+import { FiHome, FiLogOut, FiTrendingUp, FiUser } from 'react-icons/fi';
+import { useLocation, useNavigate } from 'react-router';
 
 const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
   const menuItems = [
-    { icon: FiHome, label: "Dashboard", path: "/dashboard" },
-    { icon: FiUser, label: "Portfolio", path: "/dashboard/portfolio" },
-    { icon: FiTrendingUp, label: "Analytics", path: "/dashboard/analytics" },
+    { icon: FiHome, label: 'Dashboard', path: '/dashboard' },
+    { icon: FiUser, label: 'Portfolio', path: '/dashboard/portfolio' },
+    { icon: FiTrendingUp, label: 'Analytics', path: '/dashboard/analytics' },
   ];
 
   return (
@@ -32,8 +32,8 @@ const Sidebar: React.FC = () => {
                 onClick={() => navigate(item.path)}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                   isActive
-                    ? "bg-white/10 text-white border border-neutral-700/50"
-                    : "text-neutral-300 hover:text-white hover:bg-neutral-800/30"
+                    ? 'bg-white/10 text-white border border-neutral-700/50'
+                    : 'text-neutral-300 hover:text-white hover:bg-neutral-800/30'
                 }`}
               >
                 <Icon className="w-5 h-5" />
@@ -45,7 +45,7 @@ const Sidebar: React.FC = () => {
 
         <div className="absolute bottom-6 left-6 right-6">
           <button
-            onClick={() => navigate("/")}
+            onClick={() => navigate('/')}
             className="w-full flex items-center gap-3 px-4 py-3 text-neutral-300 hover:text-white hover:bg-neutral-800/30 rounded-xl transition-all duration-200"
           >
             <FiLogOut className="w-5 h-5" />

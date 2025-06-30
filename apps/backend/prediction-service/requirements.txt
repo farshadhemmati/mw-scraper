@@ -13,5 +13,6 @@ ollama
 httpx
 lxml
 openai
+ruff
 
 # git+https://github.com/openai/swarm.git

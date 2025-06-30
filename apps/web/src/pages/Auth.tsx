@@ -1,5 +1,5 @@
-import AuthForm from "../components/auth/AuthForm";
-import InfoCard from "../components/auth/InfoCard";
+import AuthForm from '../components/auth/AuthForm';
+import InfoCard from '../components/auth/InfoCard';
 
 const Auth: React.FC = () => {
   return (

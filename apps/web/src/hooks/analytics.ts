@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { API } from "../utils/constants";
+import { useCallback, useState } from 'react';
+import { API } from '../utils/constants';
 
 export interface StockAnalytics {
   symbol: string;
@@ -27,48 +27,40 @@ export const useAnalytics = () => {
   const [error, setError] = useState<string | null>(null);
 
   const getAuthToken = () => {
-    const token = localStorage.getItem("authToken");
+    const token = localStorage.getItem('authToken');
     return token;
   };
 
-  const getPortfolioAnalytics = useCallback(async (): Promise<
-    StockAnalytics[]
-  > => {
+  const getPortfolioAnalytics = useCallback(async (): Promise<StockAnalytics[]> => {
     setLoading(true);
     setError(null);
 
     try {
       const token = getAuthToken();
       if (!token) {
-        throw new Error("No auth token found");
+        throw new Error('No auth token found');
       }
 
       const response = await fetch(
-        API.BASE_URL() +
-          API.ENDPOINTS.ANALYTICS.BASE_URL() +
-          API.ENDPOINTS.ANALYTICS.PORTFOLIO(),
+        API.BASE_URL() + API.ENDPOINTS.ANALYTICS.BASE_URL() + API.ENDPOINTS.ANALYTICS.PORTFOLIO(),
         {
-          method: "GET",
+          method: 'GET',
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
           },
-        }
+        },
       );
 
       if (!response.ok) {
-        const errorData = await response
-          .json()
-          .catch(() => ({ error: "Unknown error" }));
-        throw new Error(
-          errorData.error || "Failed to fetch portfolio analytics"
-        );
+        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+        throw new Error(errorData.error || 'Failed to fetch portfolio analytics');
       }
 
       const data: PortfolioAnalytics = await response.json();
       return data.analytics;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Unknown error";
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       setError(errorMessage);
       throw err;
     } finally {
@@ -77,18 +69,14 @@ export const useAnalytics = () => {
   }, []);
 
   const getStockAnalytics = useCallback(
-    async (
-      symbol: string,
-      shares: number = 1,
-      purchasePrice: number
-    ): Promise<StockAnalytics> => {
+    async (symbol: string, shares: number = 1, purchasePrice: number): Promise<StockAnalytics> => {
       setLoading(true);
       setError(null);
 
       try {
         const token = getAuthToken();
         if (!token) {
-          throw new Error("No auth token found");
+          throw new Error('No auth token found');
         }
 
         const response = await fetch(
@@ -97,33 +85,30 @@ export const useAnalytics = () => {
             API.ENDPOINTS.ANALYTICS.STOCK(symbol) +
             `?shares=${shares}&purchasePrice=${purchasePrice}`,
           {
-            method: "GET",
+            method: 'GET',
             headers: {
               Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
+              'Content-Type': 'application/json',
             },
-          }
+          },
         );
 
         if (!response.ok) {
-          const errorData = await response
-            .json()
-            .catch(() => ({ error: "Unknown error" }));
-          throw new Error(errorData.error || "Failed to fetch stock analytics");
+          const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+          throw new Error(errorData.error || 'Failed to fetch stock analytics');
         }
 
         const data = await response.json();
         return data.analytics;
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Unknown error";
+        const errorMessage = err instanceof Error ? err.message : 'Unknown error';
         setError(errorMessage);
         throw err;
       } finally {
         setLoading(false);
       }
     },
-    []
+    [],
   );
 
   return {

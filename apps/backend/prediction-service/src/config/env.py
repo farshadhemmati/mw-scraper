@@ -1,5 +1,4 @@
 import os
-from typing import Optional
 
 class Config:
     PORT: int = int(os.getenv("PORT", 8001))

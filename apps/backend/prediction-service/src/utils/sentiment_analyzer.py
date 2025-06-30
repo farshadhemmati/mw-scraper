@@ -1,8 +1,5 @@
-import httpx
 import json
 from typing import Dict, List
-from datetime import datetime, timedelta
-import re
 from config.logger import logger
 from config.env import config
 from agents.factory import init_agent, run_client
@@ -76,8 +73,6 @@ class SentimentAnalyzer:
         text = news_article.get('text', '')[:1500]
         description = news_article.get('description', '')
         full_text = f"{title} {description} {text}".strip()[:1500]
-
-        calculated_relevance = self._calculate_content_relevance(news_article, target_company)
 
         try:
             messages = [{
@@ -205,8 +200,6 @@ class SentimentAnalyzer:
 
         for article in news_articles:
             article_symbol = article.get('symbol', '').upper()
-            target_symbol = target_company['ticker'].upper()
-
             is_competitor = (
                 article_symbol in [comp.upper() for comp in competitors] or
                 article.get('is_competitor_news', False)

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { useEffect, useState } from "react";
-import { API } from "../utils/constants";
+import { useEffect, useState } from 'react';
+import { API } from '../utils/constants';
 
 interface User {
   id: string;
@@ -31,41 +31,36 @@ export const useAuth = () => {
   const [error, setError] = useState<string | null>(null);
 
   const getToken = (): string | null => {
-    return localStorage.getItem("authToken");
+    return localStorage.getItem('authToken');
   };
 
   const setToken = (token: string): void => {
-    localStorage.setItem("authToken", token);
+    localStorage.setItem('authToken', token);
   };
 
   const removeToken = (): void => {
-    localStorage.removeItem("authToken");
+    localStorage.removeItem('authToken');
   };
 
-  const register = async (
-    email: string,
-    password: string
-  ): Promise<boolean> => {
+  const register = async (email: string, password: string): Promise<boolean> => {
     try {
       setLoading(true);
       setError(null);
 
       const response = await fetch(
-        API.BASE_URL() +
-          API.ENDPOINTS.AUTH.BASE_URL() +
-          API.ENDPOINTS.AUTH.REGISTER(),
+        API.BASE_URL() + API.ENDPOINTS.AUTH.BASE_URL() + API.ENDPOINTS.AUTH.REGISTER(),
         {
-          method: "POST",
+          method: 'POST',
           headers: {
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
           },
           body: JSON.stringify({ email, password }),
-        }
+        },
       );
 
       if (!response.ok) {
         const errorData: AuthError = await response.json();
-        throw new Error(errorData.message || "Registration failed");
+        throw new Error(errorData.message || 'Registration failed');
       }
 
       const data: AuthResponse = await response.json();
@@ -73,7 +68,7 @@ export const useAuth = () => {
       setUser(data.data.user);
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed");
+      setError(err instanceof Error ? err.message : 'Registration failed');
       return false;
     } finally {
       setLoading(false);
@@ -86,21 +81,19 @@ export const useAuth = () => {
       setError(null);
 
       const response = await fetch(
-        API.BASE_URL() +
-          API.ENDPOINTS.AUTH.BASE_URL() +
-          API.ENDPOINTS.AUTH.LOGIN(),
+        API.BASE_URL() + API.ENDPOINTS.AUTH.BASE_URL() + API.ENDPOINTS.AUTH.LOGIN(),
         {
-          method: "POST",
+          method: 'POST',
           headers: {
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
           },
           body: JSON.stringify({ email, password }),
-        }
+        },
       );
 
       if (!response.ok) {
         const errorData: AuthError = await response.json();
-        throw new Error(errorData.message || "Login failed");
+        throw new Error(errorData.message || 'Login failed');
       }
 
       const data: AuthResponse = await response.json();
@@ -108,7 +101,7 @@ export const useAuth = () => {
       setUser(data.data.user);
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(err instanceof Error ? err.message : 'Login failed');
       return false;
     } finally {
       setLoading(false);
@@ -126,17 +119,15 @@ export const useAuth = () => {
       }
 
       const response = await fetch(
-        API.BASE_URL() +
-          API.ENDPOINTS.AUTH.BASE_URL() +
-          API.ENDPOINTS.AUTH.SESSION(),
+        API.BASE_URL() + API.ENDPOINTS.AUTH.BASE_URL() + API.ENDPOINTS.AUTH.SESSION(),
 
         {
-          method: "GET",
+          method: 'GET',
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
           },
-        }
+        },
       );
 
       if (!response.ok) {

@@ -1,4 +1,4 @@
-import { FiArrowLeft, FiHome } from "react-icons/fi";
+import { FiArrowLeft, FiHome } from 'react-icons/fi';
 
 const NotFound: React.FC = () => {
   return (

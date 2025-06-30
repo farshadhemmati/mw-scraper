@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useState } from "react";
-import { API } from "../utils/constants";
+import { useEffect, useState } from 'react';
+import { API } from '../utils/constants';
 
 export interface Stock {
   id?: string;
@@ -21,7 +21,7 @@ export const usePortfolio = () => {
   const [error, setError] = useState<string | null>(null);
 
   const getAuthToken = () => {
-    const token = localStorage.getItem("authToken");
+    const token = localStorage.getItem('authToken');
     return token;
   };
 
@@ -32,22 +32,20 @@ export const usePortfolio = () => {
     try {
       const token = getAuthToken();
       if (!token) {
-        throw new Error("No auth token found");
+        throw new Error('No auth token found');
       }
 
       const response = await fetch(`${API.BASE_URL()}/portfolio`, {
-        method: "GET",
+        method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
       });
 
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(
-          `Failed to fetch portfolio: ${response.status} ${errorText}`
-        );
+        throw new Error(`Failed to fetch portfolio: ${response.status} ${errorText}`);
       }
 
       const data = await response.json();
@@ -60,8 +58,7 @@ export const usePortfolio = () => {
         const marketChangePercent = item.marketData?.changePercent || 0;
 
         const gainLoss = currentPrice - purchasePrice;
-        const gainLossPercent =
-          purchasePrice > 0 ? (gainLoss / purchasePrice) * 100 : 0;
+        const gainLossPercent = purchasePrice > 0 ? (gainLoss / purchasePrice) * 100 : 0;
 
         return {
           id: item.id,
@@ -81,8 +78,8 @@ export const usePortfolio = () => {
 
       setPortfolio(transformedPortfolio);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unknown error");
-      console.error("Error fetching portfolio:", err);
+      setError(err instanceof Error ? err.message : 'Unknown error');
+      console.error('Error fetching portfolio:', err);
     } finally {
       setLoading(false);
     }
@@ -99,7 +96,7 @@ export const usePortfolio = () => {
     try {
       const token = getAuthToken();
       if (!token) {
-        throw new Error("No auth token found");
+        throw new Error('No auth token found');
       }
 
       const requestBody = {
@@ -108,24 +105,22 @@ export const usePortfolio = () => {
       };
 
       const response = await fetch(`${API.BASE_URL()}/portfolio`, {
-        method: "POST",
+        method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) {
-        const errorData = await response
-          .json()
-          .catch(() => ({ error: "Unknown error" }));
-        throw new Error(errorData.error || "Failed to add stock");
+        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+        throw new Error(errorData.error || 'Failed to add stock');
       }
 
       await fetchPortfolio();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unknown error");
+      setError(err instanceof Error ? err.message : 'Unknown error');
       throw err;
     } finally {
       setLoading(false);
@@ -137,28 +132,28 @@ export const usePortfolio = () => {
     setError(null);
 
     try {
-      const token = localStorage.getItem("authToken");
+      const token = localStorage.getItem('authToken');
       if (!token) {
-        throw new Error("No auth token found");
+        throw new Error('No auth token found');
       }
 
       const response = await fetch(`${API.BASE_URL()}/portfolio/${stockId}`, {
-        method: "DELETE",
+        method: 'DELETE',
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
       });
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to remove stock");
+        throw new Error(errorData.error || 'Failed to remove stock');
       }
 
       await fetchPortfolio();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unknown error");
-      console.error("Error removing stock:", err);
+      setError(err instanceof Error ? err.message : 'Unknown error');
+      console.error('Error removing stock:', err);
     } finally {
       setLoading(false);
     }
@@ -169,56 +164,47 @@ export const usePortfolio = () => {
     setError(null);
 
     try {
-      const token = localStorage.getItem("authToken");
+      const token = localStorage.getItem('authToken');
       if (!token) {
-        throw new Error("No auth token found");
+        throw new Error('No auth token found');
       }
 
       const response = await fetch(`${API.BASE_URL()}/portfolio/${stockId}`, {
-        method: "PUT",
+        method: 'PUT',
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({ shares }),
       });
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to update stock");
+        throw new Error(errorData.error || 'Failed to update stock');
       }
 
       await fetchPortfolio();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unknown error");
-      console.error("Error updating stock:", err);
+      setError(err instanceof Error ? err.message : 'Unknown error');
+      console.error('Error updating stock:', err);
     } finally {
       setLoading(false);
     }
   };
 
-  const totalPortfolioValue = portfolio.reduce(
-    (sum, stock) => sum + stock.totalValue,
-    0
-  );
-  const totalDayChange = portfolio.reduce(
-    (sum, stock) => sum + stock.change,
-    0
-  );
+  const totalPortfolioValue = portfolio.reduce((sum, stock) => sum + stock.totalValue, 0);
+  const totalDayChange = portfolio.reduce((sum, stock) => sum + stock.change, 0);
   const totalDayChangePercent =
-    totalPortfolioValue > 0
-      ? (totalDayChange / (totalPortfolioValue - totalDayChange)) * 100
-      : 0;
+    totalPortfolioValue > 0 ? (totalDayChange / (totalPortfolioValue - totalDayChange)) * 100 : 0;
   const totalGainLoss = portfolio.reduce(
     (sum, stock) => sum + (stock.price - stock.purchasePrice!) * stock.shares,
-    0
+    0,
   );
   const totalInvested = portfolio.reduce(
     (sum, stock) => sum + stock.purchasePrice! * stock.shares,
-    0
+    0,
   );
-  const totalGainLossPercent =
-    totalInvested > 0 ? (totalGainLoss / totalInvested) * 100 : 0;
+  const totalGainLossPercent = totalInvested > 0 ? (totalGainLoss / totalInvested) * 100 : 0;
 
   return {
     portfolio,

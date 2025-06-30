@@ -1,18 +1,17 @@
-import { FiPieChart, FiTrendingUp } from "react-icons/fi";
+import { FiPieChart, FiTrendingUp } from 'react-icons/fi';
 
 const InfoCard: React.FC = () => {
   const features = [
     {
       icon: FiTrendingUp,
-      title: "Analytics",
-      description:
-        "Track portfolio performance with live market data and AI-powered insights.",
+      title: 'Analytics',
+      description: 'Track portfolio performance with live market data and AI-powered insights.',
     },
     {
       icon: FiPieChart,
-      title: "Smart Insights",
+      title: 'Smart Insights',
       description:
-        "AI-driven market sentiment analysis and portfolio optimization recommendations.",
+        'AI-driven market sentiment analysis and portfolio optimization recommendations.',
     },
   ];
 
@@ -47,12 +46,8 @@ const InfoCard: React.FC = () => {
                   <Icon className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-white font-medium mb-1">
-                    {feature.title}
-                  </h3>
-                  <p className="text-neutral-400 text-sm leading-relaxed">
-                    {feature.description}
-                  </p>
+                  <h3 className="text-white font-medium mb-1">{feature.title}</h3>
+                  <p className="text-neutral-400 text-sm leading-relaxed">{feature.description}</p>
                 </div>
               </div>
             );

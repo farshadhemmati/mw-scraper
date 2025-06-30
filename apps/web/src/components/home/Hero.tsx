@@ -1,5 +1,5 @@
-import { FiArrowRight } from "react-icons/fi";
-import { useNavigate } from "react-router";
+import { FiArrowRight } from 'react-icons/fi';
+import { useNavigate } from 'react-router';
 
 const Hero: React.FC = () => {
   const navigate = useNavigate();
@@ -27,13 +27,13 @@ const Hero: React.FC = () => {
             </div>
 
             <p className="text-lg text-neutral-300 leading-relaxed max-w-lg">
-              Market data analysis with AI-driven insights. Make informed
-              investment decisions with portfolio management tools.
+              Market data analysis with AI-driven insights. Make informed investment decisions with
+              portfolio management tools.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4">
               <button
-                onClick={() => navigate("/auth")}
+                onClick={() => navigate('/auth')}
                 className="group flex items-center justify-center gap-3 bg-white text-neutral-950 px-8 py-4 rounded-xl font-medium text-base hover:bg-neutral-200 transition-all duration-300 shadow-lg"
               >
                 Get Started
@@ -46,31 +46,19 @@ const Hero: React.FC = () => {
             <div className="bg-gradient-to-br from-neutral-900/60 to-neutral-950/80 rounded-2xl p-8 border border-neutral-800/50 backdrop-blur-xl shadow-2xl">
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-white font-medium text-lg">
-                    Portfolio Dashboard
-                  </h3>
+                  <h3 className="text-white font-medium text-lg">Portfolio Dashboard</h3>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-neutral-900/40 rounded-xl p-5 border border-neutral-800/30">
-                    <div className="text-neutral-400 text-sm mb-2">
-                      Portfolio Value
-                    </div>
-                    <div className="text-white text-2xl font-semibold mb-1">
-                      $124,567
-                    </div>
+                    <div className="text-neutral-400 text-sm mb-2">Portfolio Value</div>
+                    <div className="text-white text-2xl font-semibold mb-1">$124,567</div>
                     <div className="text-neutral-200 text-sm">+2.1% today</div>
                   </div>
                   <div className="bg-neutral-900/40 rounded-xl p-5 border border-neutral-800/30">
-                    <div className="text-neutral-400 text-sm mb-2">
-                      Total Gain
-                    </div>
-                    <div className="text-white text-2xl font-semibold mb-1">
-                      +$12,430
-                    </div>
-                    <div className="text-neutral-200 text-sm">
-                      +11.1% overall
-                    </div>
+                    <div className="text-neutral-400 text-sm mb-2">Total Gain</div>
+                    <div className="text-white text-2xl font-semibold mb-1">+$12,430</div>
+                    <div className="text-neutral-200 text-sm">+11.1% overall</div>
                   </div>
                 </div>
 
@@ -87,22 +75,22 @@ const Hero: React.FC = () => {
                 <div className="space-y-3">
                   {[
                     {
-                      symbol: "AAPL",
-                      name: "Apple",
-                      change: "+1.8%",
-                      price: "$189.12",
+                      symbol: 'AAPL',
+                      name: 'Apple',
+                      change: '+1.8%',
+                      price: '$189.12',
                     },
                     {
-                      symbol: "MSFT",
-                      name: "Microsoft",
-                      change: "+2.2%",
-                      price: "$384.30",
+                      symbol: 'MSFT',
+                      name: 'Microsoft',
+                      change: '+2.2%',
+                      price: '$384.30',
                     },
                     {
-                      symbol: "GOOGL",
-                      name: "Alphabet",
-                      change: "+1.4%",
-                      price: "$138.21",
+                      symbol: 'GOOGL',
+                      name: 'Alphabet',
+                      change: '+1.4%',
+                      price: '$138.21',
                     },
                   ].map((stock) => (
                     <div
@@ -114,21 +102,13 @@ const Hero: React.FC = () => {
                           {stock.symbol[0]}
                         </div>
                         <div>
-                          <div className="text-white font-medium text-sm">
-                            {stock.symbol}
-                          </div>
-                          <div className="text-neutral-400 text-xs">
-                            {stock.name}
-                          </div>
+                          <div className="text-white font-medium text-sm">{stock.symbol}</div>
+                          <div className="text-neutral-400 text-xs">{stock.name}</div>
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-white font-medium text-sm">
-                          {stock.price}
-                        </div>
-                        <div className="text-neutral-200 text-xs">
-                          {stock.change}
-                        </div>
+                        <div className="text-white font-medium text-sm">{stock.price}</div>
+                        <div className="text-neutral-200 text-xs">{stock.change}</div>
                       </div>
                     </div>
                   ))}

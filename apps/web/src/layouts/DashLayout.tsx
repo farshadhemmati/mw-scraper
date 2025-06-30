@@ -1,5 +1,5 @@
-import { Outlet } from "react-router";
-import Sidebar from "../components/dashboard/Sidebar";
+import { Outlet } from 'react-router';
+import Sidebar from '../components/dashboard/Sidebar';
 
 const DashLayout: React.FC = () => {
   return (

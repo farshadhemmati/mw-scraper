@@ -1,6 +1,6 @@
-import Hero from "../components/home/Hero";
-import Bento from "../components/home/Bento";
-import Footer from "../components/common/Footer";
+import Hero from '../components/home/Hero';
+import Bento from '../components/home/Bento';
+import Footer from '../components/common/Footer';
 
 const Home: React.FC = () => {
   return (

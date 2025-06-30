@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { MdWarningAmber } from "react-icons/md";
+import React, { useEffect, useState } from 'react';
+import { MdWarningAmber } from 'react-icons/md';
 
 const InfoModal: React.FC = () => {
   const [open, setOpen] = useState(true);
@@ -22,29 +22,26 @@ const InfoModal: React.FC = () => {
         </button>
         <div className="flex items-center gap-3 mb-3">
           <MdWarningAmber className="text-yellow-400 w-7 h-7 flex-shrink-0" />
-          <h2 className="text-xl font-semibold text-yellow-300">
-            Advisory Notice
-          </h2>
+          <h2 className="text-xl font-semibold text-yellow-300">Advisory Notice</h2>
         </div>
         <div className="text-neutral-200 text-sm space-y-4">
           <p>
             <span className="font-semibold text-yellow-200">
-              Sentiment scores and predictions are generated using recent news
-              and historical market data.
+              Sentiment scores and predictions are generated using recent news and historical market
+              data.
             </span>
           </p>
           <p>
-            <span className="text-yellow-300 font-medium">Caution:</span> News
-            fetched at any moment may not fully represent all relevant events.
-            For example, if only competitor news is available, sentiment may
-            appear more negative than reality.
+            <span className="text-yellow-300 font-medium">Caution:</span> News fetched at any moment
+            may not fully represent all relevant events. For example, if only competitor news is
+            available, sentiment may appear more negative than reality.
           </p>
           <p>
             <span className="font-semibold text-yellow-200">
               These analytics are not financial advice.
-            </span>{" "}
-            Always do your own research and consult trusted sources before
-            making investment decisions.
+            </span>{' '}
+            Always do your own research and consult trusted sources before making investment
+            decisions.
           </p>
         </div>
       </div>

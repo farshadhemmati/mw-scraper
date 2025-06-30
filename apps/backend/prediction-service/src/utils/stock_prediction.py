@@ -1,9 +1,9 @@
 import joblib
 import numpy as np
 import xgboost as xgb
-from sklearn.model_selection import train_test_split, TimeSeriesSplit
+from sklearn.model_selection import TimeSeriesSplit
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_squared_error, mean_absolute_error
+from sklearn.metrics import mean_squared_error
 
 class StockPredictor:
   def __init__(self, model_type='xgboost'):

@@ -1,4 +1,4 @@
-import { FiHome, FiRefreshCw } from "react-icons/fi";
+import { FiHome, FiRefreshCw } from 'react-icons/fi';
 
 const GlobalError: React.FC = () => {
   return (
@@ -17,8 +17,7 @@ const GlobalError: React.FC = () => {
             Something went wrong
           </h1>
           <p className="text-lg text-neutral-300 leading-relaxed">
-            An unexpected error occurred. Please try refreshing the page or
-            return to the homepage.
+            An unexpected error occurred. Please try refreshing the page or return to the homepage.
           </p>
         </div>
 

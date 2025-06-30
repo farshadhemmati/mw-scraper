@@ -9,7 +9,6 @@ import httpx
 from datetime import datetime, timedelta
 from bs4 import BeautifulSoup
 
-from config.env import config
 from config.logger import logger
 
 class NewsFetcher:
@@ -293,9 +292,8 @@ class NewsFetcher:
 
         try:
             all_news.sort(key=lambda x: x.get('publishedDate', ''), reverse=True)
-        except:
+        except Exception:
             pass
-
         if all_news:
             self.save_news_to_cache(symbol, all_news)
             logger.info(f"Fetched {len(all_news)} total relevant articles for {symbol} and competitors")

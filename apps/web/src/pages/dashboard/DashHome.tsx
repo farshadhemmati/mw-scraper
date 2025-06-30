@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { BiNews, BiTime, BiTrendingDown, BiTrendingUp } from "react-icons/bi";
+import { useEffect, useState } from 'react';
+import { BiNews, BiTime, BiTrendingDown, BiTrendingUp } from 'react-icons/bi';
 import {
   FiArrowRight,
   FiBarChart2,
@@ -9,8 +9,8 @@ import {
   FiRefreshCw,
   FiStar,
   FiTrendingUp,
-} from "react-icons/fi";
-import { useDash } from "../../hooks/dash";
+} from 'react-icons/fi';
+import { useDash } from '../../hooks/dash';
 
 const DashHome = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -22,27 +22,26 @@ const DashHome = () => {
     return () => clearInterval(timer);
   }, []);
 
-  const { majorIndices, trendingStocks, newsArticles, topGainers, topLosers } =
-    useDash();
+  const { majorIndices, trendingStocks, newsArticles, topGainers, topLosers } = useDash();
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-IN", {
+    return new Intl.NumberFormat('en-IN', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(amount);
   };
 
   const formatTime = (date: Date) => {
-    return date.toLocaleTimeString("en-IN", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
+    return date.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
       hour12: true,
     });
   };
 
   const handleNewsClick = (url: string) => {
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -83,20 +82,17 @@ const DashHome = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {majorIndices.map((index, i) => (
                     <div key={i} className="text-center">
-                      <div className="text-white font-semibold text-sm mb-1">
-                        {index.name}
-                      </div>
+                      <div className="text-white font-semibold text-sm mb-1">{index.name}</div>
                       <div className="text-white text-lg font-bold mb-1">
                         {formatCurrency(index.value)}
                       </div>
                       <div
                         className={`text-xs font-medium ${
-                          index.change >= 0 ? "text-green-400" : "text-red-400"
+                          index.change >= 0 ? 'text-green-400' : 'text-red-400'
                         }`}
                       >
-                        {index.change >= 0 ? "+" : ""}
-                        {formatCurrency(index.change)} (
-                        {index.changePercent >= 0 ? "+" : ""}
+                        {index.change >= 0 ? '+' : ''}
+                        {formatCurrency(index.change)} ({index.changePercent >= 0 ? '+' : ''}
                         {index.changePercent}%)
                       </div>
                     </div>
@@ -152,7 +148,7 @@ const DashHome = () => {
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                               onError={(e) => {
                                 (e.target as HTMLImageElement).src =
-                                  "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMjUwIiBmaWxsPSIjMjYyNjI2Ii8+CjxwYXRoIGQ9Ik0xNzUgMTAwSDIyNVYxNTBIMTc1VjEwMFoiIGZpbGw9IiM0MDQwNDAiLz4KPHN2Zz4K";
+                                  'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMjUwIiBmaWxsPSIjMjYyNjI2Ii8+CjxwYXRoIGQ9Ik0xNzUgMTAwSDIyNVYxNTBIMTc1VjEwMFoiIGZpbGw9IiM0MDQwNDAiLz4KPHN2Zz4K';
                               }}
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-neutral-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -166,9 +162,7 @@ const DashHome = () => {
                             <h3 className="text-white font-semibold text-lg leading-tight group-hover:text-neutral-200 transition-colors duration-200">
                               {article.title}
                             </h3>
-                            <p className="text-neutral-300 leading-relaxed">
-                              {article.summary}
-                            </p>
+                            <p className="text-neutral-300 leading-relaxed">{article.summary}</p>
                           </div>
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-4">
@@ -200,24 +194,19 @@ const DashHome = () => {
                 </div>
                 <div className="p-4 space-y-3">
                   {trendingStocks.slice(0, 6).map((stock, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-between py-2"
-                    >
+                    <div key={i} className="flex items-center justify-between py-2">
                       <div>
-                        <div className="text-white font-medium text-sm">
-                          {stock.symbol}
-                        </div>
+                        <div className="text-white font-medium text-sm">{stock.symbol}</div>
                         <div className="text-neutral-400 text-xs">
                           ₹{formatCurrency(stock.price)}
                         </div>
                       </div>
                       <div
                         className={`text-xs font-medium ${
-                          stock.change >= 0 ? "text-green-400" : "text-red-400"
+                          stock.change >= 0 ? 'text-green-400' : 'text-red-400'
                         }`}
                       >
-                        {stock.changePercent >= 0 ? "+" : ""}
+                        {stock.changePercent >= 0 ? '+' : ''}
                         {stock.changePercent}%
                       </div>
                     </div>
@@ -236,14 +225,9 @@ const DashHome = () => {
                       Top Gainers
                     </h4>
                     {topGainers.map((stock, i) => (
-                      <div
-                        key={i}
-                        className="flex justify-between text-xs py-1"
-                      >
+                      <div key={i} className="flex justify-between text-xs py-1">
                         <span className="text-neutral-300">{stock.symbol}</span>
-                        <span className="text-green-400 font-medium">
-                          +{stock.changePercent}%
-                        </span>
+                        <span className="text-green-400 font-medium">+{stock.changePercent}%</span>
                       </div>
                     ))}
                   </div>
@@ -253,14 +237,9 @@ const DashHome = () => {
                       Top Losers
                     </h4>
                     {topLosers.map((stock, i) => (
-                      <div
-                        key={i}
-                        className="flex justify-between text-xs py-1"
-                      >
+                      <div key={i} className="flex justify-between text-xs py-1">
                         <span className="text-neutral-300">{stock.symbol}</span>
-                        <span className="text-red-400 font-medium">
-                          {stock.changePercent}%
-                        </span>
+                        <span className="text-red-400 font-medium">{stock.changePercent}%</span>
                       </div>
                     ))}
                   </div>
@@ -268,14 +247,12 @@ const DashHome = () => {
               </div>
 
               <div className="bg-gradient-to-br from-neutral-900/40 to-neutral-950/60 border border-neutral-800/40 rounded-xl p-4 backdrop-blur-xl">
-                <h3 className="text-lg font-semibold text-white mb-4">
-                  Quick Access
-                </h3>
+                <h3 className="text-lg font-semibold text-white mb-4">Quick Access</h3>
                 <div className="space-y-2">
                   {[
-                    { label: "Watchlist", icon: FiEye },
-                    { label: "Portfolio", icon: FiBarChart2 },
-                    { label: "Favorites", icon: FiStar },
+                    { label: 'Watchlist', icon: FiEye },
+                    { label: 'Portfolio', icon: FiBarChart2 },
+                    { label: 'Favorites', icon: FiStar },
                   ].map((action, i) => (
                     <button
                       key={i}

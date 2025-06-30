@@ -4,7 +4,6 @@ import json
 import re
 import pandas as pd
 import ta
-import os
 import random
 from datetime import datetime, date, timedelta
 from jugaad_data.nse import stock_df
