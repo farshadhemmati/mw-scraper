@@ -13,10 +13,13 @@
     "github.copilot-chat",
     "ms-vscode.vscode-docker",
     "ms-vscode-remote.remote-containers",
-    "pflannery.vscode-versionlens",
+    "legalfina.npm-version-lens",
     "usernamehw.errorlens",
     "gruntfuggly.todo-tree",
     "ms-vscode.vscode-thunder-client"
   ],
-  "unwantedRecommendations": ["ms-vscode.vscode-css", "hookyqr.beautify"]
+  "unwantedRecommendations": [
+    "ms-vscode.vscode-css",
+    "hookyqr.beautify"
+  ]
 }
